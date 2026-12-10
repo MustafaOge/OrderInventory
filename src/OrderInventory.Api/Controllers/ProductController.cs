@@ -10,7 +10,7 @@ namespace OrderInventory.Api.Controllers
     public class ProductController(IProductService productService) : ControllerBase
     {
         [HttpGet("{id:int}")]
-        public async Task<IActionResult> GetProduct(int id)
+        public async Task<ActionResult<ProductDto>> GetProduct(int id)
         {
             var product = await productService.GetByIdAsync(id);
 

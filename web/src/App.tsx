@@ -1,11 +1,16 @@
 import { ProductList } from '@/features/products/ProductList'
+import { Route, Routes } from 'react-router'
+import { ProductDetail } from './features/products/productDetail'
 
 function App() {
+
   return (
-    <main className="mx-auto max-w-5xl p-8">
-      <h1 className="mb-6 text-2xl font-bold">Ürünler</h1>
-      <ProductList />
-    </main>
+
+    <Routes>
+      <Route path="/" element={<ProductList />} />
+      <Route path="/urunler/:id" element={<ProductDetail />} />
+      <Route path="*" element={<h5>Bulunamadı</h5>} />
+    </Routes>
   )
 }
 

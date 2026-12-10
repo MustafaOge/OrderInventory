@@ -9,6 +9,7 @@ import {
 import { Skeleton } from '@/components/ui/skeleton'
 import type { Product } from '@/api/client'
 import { useProducts } from './useProducts'
+import { Link } from 'react-router'
 
 const PAGE_SIZE = 12
 
@@ -66,18 +67,20 @@ function ProductCard({ product }: { product: Product }) {
   const stock = Number(product.stockQuantity)
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>{product.name}</CardTitle>
-        <CardDescription>{product.sku}</CardDescription>
-      </CardHeader>
-      <CardContent className="flex items-center justify-between">
-        <span className="text-lg font-semibold">{currency.format(Number(product.price))}</span>
-        <span className={stock === 0 ? 'text-sm text-destructive' : 'text-sm text-muted-foreground'}>
-          {stock === 0 ? 'Stokta yok' : `Stok: ${stock}`}
-        </span>
-      </CardContent>
-    </Card>
+    <Link to={`/urunler/${product.id}`}>
+      <Card>
+        <CardHeader>
+          <CardTitle>{product.name}</CardTitle>
+          <CardDescription>{product.sku}</CardDescription>
+        </CardHeader>
+        <CardContent className="flex items-center justify-between">
+          <span className="text-lg font-semibold">{currency.format(Number(product.price))}</span>
+          <span className={stock === 0 ? 'text-sm text-destructive' : 'text-sm text-muted-foreground'}>
+            {stock === 0 ? 'Stokta yok' : `Stok: ${stock}`}
+          </span>
+        </CardContent>
+      </Card>
+    </Link>
   )
 }
 
