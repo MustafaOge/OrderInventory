@@ -1,16 +1,45 @@
 import { ProductList } from '@/features/products/ProductList'
-import { Route, Routes } from 'react-router'
+import { Route, Routes, Link } from 'react-router'
 import { ProductDetail } from './features/products/productDetail'
+import { ProductCreate } from './features/products/ProductCreate'
 
 function App() {
-
   return (
+    <main className="min-h-screen bg-muted/30">
+      <header className="border-b bg-background">
+        <nav
+          aria-label="Ana navigasyon"
+          className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-4 sm:px-6 lg:px-8"
+        >
+          <Link to="/" className="text-lg font-semibold tracking-tight">
+            OrderInventory
+          </Link>
+          <div className="flex items-center gap-2">
+            <Link
+              to="/"
+              className="rounded-md px-3 py-2 text-sm font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground"
+            >
+              Ürünler
+            </Link>
+            <Link
+              to="/urunler/yeni"
+              className="rounded-md bg-primary px-3 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90"
+            >
+              Yeni ürün ekle
+            </Link>
+          </div>
+        </nav>
+      </header>
 
-    <Routes>
-      <Route path="/" element={<ProductList />} />
-      <Route path="/urunler/:id" element={<ProductDetail />} />
-      <Route path="*" element={<h5>Bulunamadı</h5>} />
-    </Routes>
+      <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+        <Routes>
+          <Route path="/" element={<ProductList />} />
+          <Route path="/urunler/:id" element={<ProductDetail />} />
+          <Route path="/urunler/yeni" element={<ProductCreate />} />
+          <Route path="*" element={<h5>Bulunamadı</h5>} />
+        </Routes>
+      </div>
+    </main>
   )
 }
 
