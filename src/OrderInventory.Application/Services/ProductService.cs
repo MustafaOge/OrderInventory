@@ -68,6 +68,12 @@ public class ProductService(IProductRepository repository, IMapper mapper, IUnit
         var product = await repository.GetByIdAsync(updateProductDto.Id)
             ?? throw new NotFoundException($"ID'si {updateProductDto.Id} olan ürün bulunamadı.");
 
+        // SKU değişmediyse kontrol etme: IsSkuExistsAsync ürünün kendi SKU'sunu da bulur.
+        if (product.Sku != updateProductDto.Sku && await repository.IsSkuExistsAsync(updateProductDto.Sku))
+        {
+            throw new ConflictException($"'{updateProductDto.Sku}' SKU koduna sahip bir ürün zaten mevcut.");
+        }
+
         // DTO'yu takip edilen (tracked) entity'nin üzerine uygula; EF sadece değişen alanları günceller.
         mapper.Map(updateProductDto, product);
         product.UpdatedDate = DateTime.UtcNow;

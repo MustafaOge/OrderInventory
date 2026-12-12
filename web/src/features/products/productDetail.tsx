@@ -27,6 +27,8 @@ export function ProductDetail() {
 
             <Link to="/">← Ürünlere dön</Link>
 
+            <Link to={`/urunler/${data.id}/duzenle`}>Düzenle</Link>
+
             <Card className="overflow-hidden rounded-2xl shadow-sm">
 
                 <CardHeader className="space-y-3 border-b bg-muted/30 px-6 py-6">

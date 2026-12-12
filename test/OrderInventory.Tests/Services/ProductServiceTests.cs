@@ -114,6 +114,47 @@ public class ProductServiceTests
     }
 
     [Fact]
+    public async Task UpdateProduct_SkuTakenByAnotherProduct_ThrowsConflictExceptionAndDoesNotSave()
+    {
+        // Arrange
+        var existing = new Product { Id = 5, Name = "Widget", Sku = "OLD-1", Price = 10m };
+        var request = new UpdateProductDto { Id = existing.Id, Name = "Widget", Sku = "TAKEN-1", Price = 10m };
+        _repository
+            .Setup(repository => repository.GetByIdAsync(existing.Id))
+            .ReturnsAsync(existing);
+        _repository
+            .Setup(repository => repository.IsSkuExistsAsync(request.Sku))
+            .ReturnsAsync(true);
+
+        // Act
+        var exception = await Assert.ThrowsAsync<ConflictException>(
+            () => _sut.UpdateAsync(request));
+
+        // Assert
+        Assert.Contains(request.Sku, exception.Message);
+        _unitOfWork.Verify(unitOfWork => unitOfWork.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Never);
+    }
+
+    [Fact]
+    public async Task UpdateProduct_SameSku_DoesNotCheckSkuAndSaves()
+    {
+        // Arrange
+        var existing = new Product { Id = 5, Name = "Widget", Sku = "SAME-1", Price = 10m };
+        var request = new UpdateProductDto { Id = existing.Id, Name = "Widget", Sku = "SAME-1", Price = 25m };
+        _repository
+            .Setup(repository => repository.GetByIdAsync(existing.Id))
+            .ReturnsAsync(existing);
+
+        // Act
+        await _sut.UpdateAsync(request);
+
+        // Assert
+        Assert.Equal(25m, existing.Price);
+        _repository.Verify(repository => repository.IsSkuExistsAsync(It.IsAny<string>()), Times.Never);
+        _unitOfWork.Verify(unitOfWork => unitOfWork.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Once);
+    }
+
+    [Fact]
     public async Task UpdateProduct_MissingProduct_ThrowsNotFoundExceptionAndDoesNotSave()
     {
         // Arrange
