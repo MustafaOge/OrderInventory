@@ -6,9 +6,13 @@ namespace OrderInventory.Application.DTOs;
 public class UpdateProductDto
 {
     public int Id { get; set; }
+
+    [Required]
+    [MaxLength(150)]
     public string Name { get; set; } = null!;
 
     [Required]
+    [MaxLength(50)]
     public string Sku { get; set; } = null!;
 
     [Range(typeof(decimal), "1", "9999999999999")]

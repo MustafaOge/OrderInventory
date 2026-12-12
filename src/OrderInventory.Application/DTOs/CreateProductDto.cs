@@ -5,9 +5,12 @@ namespace OrderInventory.Application.DTOs;
 
 public class CreateProductDto
 {
+    [Required]
+    [MaxLength(150)]
     public string Name { get; set; } = null!;
 
     [Required]
+    [MaxLength(50)]
     public string Sku { get; set; } = null!;
 
     [Range(typeof(decimal), "1", "999999999999")]
