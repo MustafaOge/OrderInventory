@@ -11,11 +11,12 @@ namespace OrderInventory.Api.Controllers
 
 
         [HttpPost("CreateOrder")]
+        [ProducesResponseType<OrderCreatedDto>(StatusCodes.Status201Created)]
         public async Task<IActionResult> CreateOrder([FromBody] CreateOrderDto createOrderDto)
         {
-            await orderService.CreateAsync(createOrderDto);
+            var id = await orderService.CreateAsync(createOrderDto);
 
-            return StatusCode(StatusCodes.Status201Created);
+            return CreatedAtAction(nameof(GetOrder), new { id }, new OrderCreatedDto(id));
         }
 
         [HttpPost("{id:int}/cancel")]

@@ -8,7 +8,7 @@ export function useCreateProduct() {
 
 
     return useMutation({
-        mutationFn: async (values: ProductFormValues) => {    // mutate(5) deyince burası çalışır
+        mutationFn: async (values: ProductFormValues) => {
             const { response } = await api.POST('/api/Product/CreateProduct', { body: values })
 
             if (response.status === 409) throw new Error('Bu SKU zaten kayıtlı')

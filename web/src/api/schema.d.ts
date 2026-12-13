@@ -61,12 +61,16 @@ export interface paths {
                 };
             };
             responses: {
-                /** @description OK */
-                200: {
+                /** @description Created */
+                201: {
                     headers: {
                         [name: string]: unknown;
                     };
-                    content?: never;
+                    content: {
+                        "text/plain": components["schemas"]["OrderCreatedDto"];
+                        "application/json": components["schemas"]["OrderCreatedDto"];
+                        "text/json": components["schemas"]["OrderCreatedDto"];
+                    };
                 };
             };
         };
@@ -341,12 +345,16 @@ export interface components {
             quantity?: number | string;
         };
         CreateProductDto: {
-            name?: string;
+            name: string;
             sku: string;
             /** Format: double */
             price?: number | string;
             /** Format: int32 */
             stockQuantity?: number | string;
+        };
+        OrderCreatedDto: {
+            /** Format: int32 */
+            id: number | string;
         };
         OrderDto: {
             /** Format: int32 */
@@ -396,7 +404,7 @@ export interface components {
         UpdateProductDto: {
             /** Format: int32 */
             id?: number | string;
-            name?: string;
+            name: string;
             sku: string;
             /** Format: double */
             price?: number | string;

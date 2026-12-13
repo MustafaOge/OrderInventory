@@ -3,6 +3,7 @@ import { Route, Routes, Link } from 'react-router'
 import { ProductDetail } from './features/products/productDetail'
 import { ProductCreate } from './features/products/ProductCreate'
 import { ProductEdit } from './features/products/ProductEdit'
+import { OrderDetail } from './features/orders/OrderDetail'
 
 function App() {
   return (
@@ -38,6 +39,7 @@ function App() {
           <Route path="/urunler/:id" element={<ProductDetail />} />
           <Route path="/urunler/yeni" element={<ProductCreate />} />
           <Route path="/urunler/:id/duzenle" element={<ProductEdit />} />
+          <Route path="/siparisler/:id" element={<OrderDetail />} />
 
           <Route path="*" element={<h5>Bulunamadı</h5>} />
         </Routes>

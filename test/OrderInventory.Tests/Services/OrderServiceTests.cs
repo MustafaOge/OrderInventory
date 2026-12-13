@@ -37,15 +37,17 @@ public class OrderServiceTests
             .ReturnsAsync([product]);
         _orderRepository
             .Setup(repository => repository.AddAsync(It.IsAny<Order>()))
+            .Callback<Order>(order => order.Id = 42) // veritabanının id vermesini taklit eder
             .Returns(Task.CompletedTask);
         _unitOfWork
             .Setup(unitOfWork => unitOfWork.SaveChangesAsync(It.IsAny<CancellationToken>()))
             .ReturnsAsync(1);
 
         // Act
-        await _sut.CreateAsync(createOrder);
+        var orderId = await _sut.CreateAsync(createOrder);
 
         // Assert
+        Assert.Equal(42, orderId);
         Assert.Equal(5, product.StockQuantity);
         _orderRepository.Verify(repository => repository.AddAsync(It.IsAny<Order>()), Times.Once);
         _unitOfWork.Verify(unitOfWork => unitOfWork.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Once);

@@ -16,7 +16,7 @@ public class OrderService(
     ) : IOrderService
 {
 
-    public async Task CreateAsync(CreateOrderDto createOrderDto)
+    public async Task<int> CreateAsync(CreateOrderDto createOrderDto)
     {
         var productIds = createOrderDto.OrderItems.Select(i => i.ProductId).Distinct().ToList();
         var products = await productRepository.GetByIdsAsync(productIds);
@@ -48,6 +48,9 @@ public class OrderService(
 
         await orderRepository.AddAsync(order);
         await unitOfWork.SaveChangesAsync();
+
+        // Id, SaveChanges sonrası veritabanından gelir.
+        return order.Id;
     }
 
     public async Task CancelOrderAsync(int id, CancellationToken cancellationToken = default)
