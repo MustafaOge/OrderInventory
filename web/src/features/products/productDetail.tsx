@@ -6,6 +6,7 @@ import { Link, useNavigate, useParams } from "react-router"
 import { useProduct } from "./useProduct";
 import { useDeleteProduct } from "./useDeleteProduct";
 import { OrderCreateForm } from "@/features/orders/OrderCreateForm";
+import { useAuth } from "../auth/AuthContext"
 
 export function ProductDetail() {
 
@@ -15,7 +16,7 @@ export function ProductDetail() {
     const deleteProduct = useDeleteProduct()
     const navigate = useNavigate();
 
-
+    const { token } = useAuth();
 
     const currency = new Intl.NumberFormat('tr-TR', { style: 'currency', currency: 'TRY' })
     if (isPending)
@@ -40,7 +41,8 @@ export function ProductDetail() {
 
     return (
         <DetailLayout actions={
-            <div className="flex gap-2">
+
+            token && (<div className="flex gap-2">
                 <Button asChild variant="outline" size="sm">
                     <Link to={`/urunler/${data.id}/duzenle`}><Pencil aria-hidden /> Düzenle</Link>
                 </Button>
@@ -48,7 +50,7 @@ export function ProductDetail() {
                     onClick={handleDelete} disabled={deleteProduct.isPending}>
                     <Trash2 aria-hidden /> {deleteProduct.isPending ? 'Siliniyor...' : 'Sil'}
                 </Button>
-            </div>
+            </div>)
         }>
             {deleteProduct.isError && <p role="alert" className="rounded-lg bg-destructive/10 p-3 text-sm text-destructive">{deleteProduct.error.message}</p>}
 
