@@ -29,6 +29,7 @@ var app = builder.Build();
 
 if (app.Environment.IsDevelopment())
 {
+    app.MapPost("/api/Auth/Login", DevelopmentLogin.Login).WithTags("Auth");
     app.MapOpenApi();
     app.MapScalarApiReference();
 
