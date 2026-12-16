@@ -7,9 +7,9 @@ using Microsoft.IdentityModel.Tokens;
 internal record LoginRequest(string Email, string Password);
 internal record LoginResponse(string AccessToken);
 
-internal static class DevelopmentLogin
+internal static class AuthEndpoint
 {
-    private const string Issuer = "OrderInventory.Development";
+    private const string Issuer = "OrderInventory";
     private const string Audience = "OrderInventory.Api";
 
     // Anahtar yoksa ya da bozuksa null döner; o durumda hiçbir token kabul edilmez.
@@ -17,7 +17,7 @@ internal static class DevelopmentLogin
     {
         var key = new byte[32];
 
-        return Convert.TryFromBase64String(configuration["DevelopmentLogin:SigningKey"] ?? "", key, out var size) &&
+        return Convert.TryFromBase64String(configuration["Login:SigningKey"] ?? "", key, out var size) &&
             size == key.Length
                 ? new SymmetricSecurityKey(key)
                 : null;
@@ -33,7 +33,7 @@ internal static class DevelopmentLogin
     public static Results<Ok<LoginResponse>, UnauthorizedHttpResult, ProblemHttpResult> Login(
         LoginRequest request, IConfiguration configuration, HttpResponse response)
     {
-        var settings = configuration.GetSection("DevelopmentLogin");
+        var settings = configuration.GetSection("Login");
         var email = settings["Email"];
         var password = settings["Password"];
         var signingKey = GetSigningKey(configuration);
@@ -42,7 +42,7 @@ internal static class DevelopmentLogin
             signingKey is null)
         {
             return TypedResults.Problem(statusCode: StatusCodes.Status503ServiceUnavailable,
-                title: "Development login is not configured.");
+                title: "Login is not configured.");
         }
 
         if (!email.Equals(request.Email, StringComparison.OrdinalIgnoreCase) ||
@@ -57,7 +57,7 @@ internal static class DevelopmentLogin
         {
             Issuer = Issuer,
             Audience = Audience,
-            Claims = new Dictionary<string, object> { [JwtRegisteredClaimNames.Sub] = "dev-user" },
+            Claims = new Dictionary<string, object> { [JwtRegisteredClaimNames.Sub] = "admin" },
             Expires = DateTime.UtcNow.AddMinutes(15),
             SigningCredentials = new SigningCredentials(signingKey, SecurityAlgorithms.HmacSha256)
         });

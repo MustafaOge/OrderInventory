@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.EntityFrameworkCore;
 using OrderInventory.Api.ExceptionHandler;
 using OrderInventory.Application;
@@ -23,10 +24,25 @@ builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();
 
 builder.Services.AddApplicationServices();
 
-// Token'ı şu an sadece Development girişi üretiyor; diğer ortamlarda anahtar yok, her token reddedilir.
+// Frontend'in çalıştığı adresler. Ayar boşsa başka hiçbir site API'nin cevabını okuyamaz.
+var allowedOrigins = builder.Configuration.GetSection("Cors:AllowedOrigins").Get<string[]>() ?? [];
+builder.Services.AddCors(options => options.AddDefaultPolicy(policy =>
+    policy.WithOrigins(allowedOrigins).AllowAnyHeader().AllowAnyMethod()));
+
+// Şifre denemesini yavaşlatmak için: girişte herkes için toplam dakikada 10 istek.
+builder.Services.AddRateLimiter(options =>
+{
+    options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+    options.AddFixedWindowLimiter("login", limiter =>
+    {
+        limiter.PermitLimit = 10;
+        limiter.Window = TimeSpan.FromMinutes(1);
+    });
+});
+
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
-    .AddJwtBearer(options => options.TokenValidationParameters = DevelopmentLogin.GetValidationParameters(
-        builder.Environment.IsDevelopment() ? DevelopmentLogin.GetSigningKey(builder.Configuration) : null));
+    .AddJwtBearer(options => options.TokenValidationParameters =
+        AuthEndpoint.GetValidationParameters(AuthEndpoint.GetSigningKey(builder.Configuration)));
 builder.Services.AddAuthorization();
 
 builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
@@ -36,7 +52,6 @@ var app = builder.Build();
 
 if (app.Environment.IsDevelopment())
 {
-    app.MapPost("/api/Auth/Login", DevelopmentLogin.Login).WithTags("Auth");
     app.MapOpenApi();
     app.MapScalarApiReference();
 
@@ -47,9 +62,13 @@ app.UseExceptionHandler();
 
 app.UseHttpsRedirection();
 
+app.UseCors();
+app.UseRateLimiter();
+
 app.UseAuthentication();
 app.UseAuthorization();
 
+app.MapPost("/api/Auth/Login", AuthEndpoint.Login).WithTags("Auth").RequireRateLimiting("login");
 app.MapControllers();
 
 app.Run();

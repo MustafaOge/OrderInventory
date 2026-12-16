@@ -75,7 +75,7 @@ dotnet run --project src/OrderInventory.Api
 
 Docker Compose ile çalışırken bağlantı cümlesi `ConnectionStrings__DefaultConnection` ortam değişkeniyle `.env` dosyasındaki değerlerden oluşturulur; user-secrets gerekmez.
 
-### Development ortamında test girişi
+### Giriş ayarları
 
 Proje kökünde yer tutucuları kendi test hesabınızın bilgileriyle değiştirin.
 İmzalama anahtarı için rastgele 32 baytın Base64 karşılığını kullanın.
@@ -83,17 +83,20 @@ Bash'te son komuttaki anahtar yer tutucusu yerine `"$(openssl rand -base64 32)"`
 yazarak anahtarı ekrana basmadan üretebilirsiniz.
 
 ```bash
-dotnet user-secrets set "DevelopmentLogin:Email" '<test-e-postası>' --project src/OrderInventory.Api
-dotnet user-secrets set "DevelopmentLogin:Password" '<test-parolası>' --project src/OrderInventory.Api
-dotnet user-secrets set "DevelopmentLogin:SigningKey" '<base64-anahtar>' --project src/OrderInventory.Api
+dotnet user-secrets set "Login:Email" '<test-e-postası>' --project src/OrderInventory.Api
+dotnet user-secrets set "Login:Password" '<test-parolası>' --project src/OrderInventory.Api
+dotnet user-secrets set "Login:SigningKey" '<base64-anahtar>' --project src/OrderInventory.Api
 dotnet run --project src/OrderInventory.Api --launch-profile http
 ```
 
 [Scalar](http://localhost:5271/scalar) üzerinden `POST /api/Auth/Login` isteğine
 `email` ve `password` gönderin. Başarılı girişte 200 ve `accessToken` alanında
 15 dakika geçerli bir JWT döner. Yanlış bilgilerde 401, eksik veya geçersiz
-sunucu ayarlarında 503 döner. Diğer ortamlarda bu rota kayıtlı değildir.
-Ürün ve sipariş işlemleri bu token'ı gerektirmez.
+sunucu ayarlarında 503, dakikada 10'dan fazla denemede 429 döner.
+Ürün ekleme, düzenleme ve silme bu token'ı gerektirir; listeleme ve sipariş gerektirmez.
+
+Canlı ortamda aynı ayarlar environment variable ile verilir: `Login__Email`, `Login__Password`,
+`Login__SigningKey` ve frontend'in adresi için `Cors__AllowedOrigins__0`.
 
 ## Testler
 
@@ -115,7 +118,7 @@ PostgreSQL concurrency entegrasyon testi Testcontainers ile geçici bir PostgreS
 
 ## Bilinen eksikler
 
-- Kimlik doğrulama (authentication) ve yetkilendirme (authorization) yok.
+- Giriş tek hesapla çalışıyor; kullanıcı kaydı ve rol yok. Sipariş işlemleri giriş gerektirmiyor.
 - Ürün fiyatı ve sipariş toplamı sunucu tarafında hesaplanıp doğrulanmalı; şu anda fiyat istemciden geliyor.
 - Concurrency koruması ürün satırlarında mevcut; otomatik retry politikası ve tüm iş akışlarını kapsayan daha geniş concurrency testleri yok.
 - Redis cache ve RabbitMQ mesajlaşması eklenmedi.
