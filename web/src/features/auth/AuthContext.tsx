@@ -1,4 +1,5 @@
 import { createContext, useContext, useState, type ReactNode } from 'react'
+import { setAccessToken } from '@/api/client'
 
 type AuthContextValue = {
     token: string | null
@@ -10,7 +11,13 @@ const AuthContext = createContext<AuthContextValue | null>(null)
 
 // 2. Provider: state burada yaşar. `value` ile içine sarılan herkese açılır.
 export function AuthProvider({ children }: { children: ReactNode }) {
-    const [token, setToken] = useState<string | null>(null)
+    const [token, setTokenState] = useState<string | null>(null)
+
+    function setToken(newToken: string | null) {
+        setAccessToken(newToken);
+        setTokenState(newToken)
+    }
+
     return <AuthContext value={{ token, setToken }}>{children}</AuthContext>
 }
 

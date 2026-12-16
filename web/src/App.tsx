@@ -7,6 +7,7 @@ import { ProductCreate } from './features/products/ProductCreate'
 import { ProductEdit } from './features/products/ProductEdit'
 import { OrderDetail } from './features/orders/OrderDetail'
 import { useAuth } from './features/auth/AuthContext'
+import { RequireAuth } from './features/auth/RequireAuth'
 
 function App() {
 
@@ -52,9 +53,9 @@ function App() {
         <Routes>
           <Route path="/" element={<ProductList />} />
           <Route path="/urunler/:id" element={<ProductDetail />} />
-          {<Route path="/urunler/yeni" element={<ProductCreate />} />}
-          <Route path="/urunler/:id/duzenle" element={<ProductEdit />} />
-          <Route path="/giris" element={<Login onLogin={setToken} />} />
+          <Route path="/urunler/yeni" element={<RequireAuth><ProductCreate /></RequireAuth>} />
+          <Route path="/urunler/:id/duzenle" element={<RequireAuth><ProductEdit /></RequireAuth>} />
+          <Route path="/giris" element={<Login />} />
           <Route path="/siparisler/:id" element={<OrderDetail />} />
 
           <Route path="*" element={<h5>Bulunamadı</h5>} />

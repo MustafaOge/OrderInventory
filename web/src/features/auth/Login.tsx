@@ -7,13 +7,14 @@ import { useForm } from 'react-hook-form'
 import { useNavigate } from 'react-router'
 import { z } from 'zod'
 import { useLogin, type LoginRequest } from './useLogin'
+import { useAuth } from './AuthContext'
 
 const loginSchema = z.object({
   email: z.string().trim().min(1, 'E-posta zorunlu').pipe(z.email('Geçerli bir e-posta girin')),
   password: z.string().min(1, 'Şifre zorunlu'),
 }) satisfies z.ZodType<LoginRequest>
 
-export function Login({ onLogin }: { onLogin: (token: string) => void }) {
+export function Login() {
   const navigate = useNavigate()
   const login = useLogin()
   const { register, handleSubmit, formState: { errors } } = useForm<LoginRequest>({
@@ -21,10 +22,12 @@ export function Login({ onLogin }: { onLogin: (token: string) => void }) {
     defaultValues: { email: '', password: '' },
   })
 
+  const { setToken } = useAuth();
+
   function onSubmit(values: LoginRequest) {
     login.mutate(values, {
       onSuccess: (token) => {
-        onLogin(token)
+        setToken(token);
         login.reset()
         navigate('/', { replace: true })
       },

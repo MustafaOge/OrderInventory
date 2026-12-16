@@ -11,6 +11,7 @@ export function useCreateProduct() {
         mutationFn: async (values: ProductFormValues) => {
             const { response } = await api.POST('/api/Product/CreateProduct', { body: values })
 
+            if (response.status === 401) throw new Error('Oturum geçersiz, yeniden giriş yapın')
             if (response.status === 409) throw new Error('Bu SKU zaten kayıtlı')
             if (!response.ok) throw new Error(`Ürün eklenemedi (HTTP ${response.status})`)
         },
