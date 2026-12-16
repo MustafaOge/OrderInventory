@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using OrderInventory.Application;
 using OrderInventory.Application.DTOs;
@@ -22,6 +23,7 @@ namespace OrderInventory.Api.Controllers
             return Ok(product);
         }
 
+        [Authorize]
         [HttpPost("CreateProduct")]
         public async Task<IActionResult> CreateProduct([FromBody] CreateProductDto createProduct)
         {
@@ -30,6 +32,7 @@ namespace OrderInventory.Api.Controllers
             return StatusCode(StatusCodes.Status201Created);
         }
 
+        [Authorize]
         [HttpPut("UpdateProduct")]
         public async Task<IActionResult> UpdateProduct([FromBody] UpdateProductDto updateProduct)
         {
@@ -38,6 +41,7 @@ namespace OrderInventory.Api.Controllers
             return NoContent();
         }
 
+        [Authorize]
         [HttpDelete("{id:int}")]
         public async Task<IActionResult> DeleteProduct(int id)
         {

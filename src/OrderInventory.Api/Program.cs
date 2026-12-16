@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
 using OrderInventory.Api.ExceptionHandler;
 using OrderInventory.Application;
@@ -22,6 +23,12 @@ builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();
 
 builder.Services.AddApplicationServices();
 
+// Token'ı şu an sadece Development girişi üretiyor; diğer ortamlarda anahtar yok, her token reddedilir.
+builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
+    .AddJwtBearer(options => options.TokenValidationParameters = DevelopmentLogin.GetValidationParameters(
+        builder.Environment.IsDevelopment() ? DevelopmentLogin.GetSigningKey(builder.Configuration) : null));
+builder.Services.AddAuthorization();
+
 builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
 builder.Services.AddProblemDetails();
 
@@ -40,6 +47,7 @@ app.UseExceptionHandler();
 
 app.UseHttpsRedirection();
 
+app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapControllers();
