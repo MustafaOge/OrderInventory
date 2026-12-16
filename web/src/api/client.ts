@@ -2,8 +2,8 @@ import createClient from 'openapi-fetch'
 import type { components, paths } from './schema'
 
 // Backend'deki tüm endpoint'leri bilen fetch.
-// Yollar zaten /api ile başladığı için baseUrl boş: istekler Vite proxy'sinden geçer.
-export const api = createClient<paths>()
+// VITE_API_URL canlıda backend'in adresidir. Yerelde boştur: istekler Vite proxy'sinden geçer.
+export const api = createClient<paths>({ baseUrl: import.meta.env.VITE_API_URL })
 
 let accessToken: string | null = null
 
