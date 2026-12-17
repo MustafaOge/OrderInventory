@@ -1,13 +1,37 @@
 # OrderInventory
 
-Ürün stoku ve sipariş yönetimi için geliştirilmiş ASP.NET Core Web API. PostgreSQL, EF Core ve Clean Architecture katmanlarını kullanır.
+Ürün stoku ve sipariş yönetimi uygulaması. Backend ASP.NET Core Web API (Clean Architecture, EF Core, PostgreSQL),
+frontend React + TypeScript.
+
+**Canlı demo:** [orderinventory-web.mustafaoge1221.workers.dev](https://orderinventory-web.mustafaoge1221.workers.dev)
+
+> Backend Render'ın ücretsiz planında çalışıyor ve 15 dakika istek gelmezse uyuyor. İlk açılışta ürünlerin
+> gelmesi ~1 dakika sürebilir.
+
+Ürünleri listeleme, detay görme ve sipariş verme herkese açık. Ürün ekleme, düzenleme ve silme giriş ister.
+
+| Ürün listesi | Ürün detayı ve sipariş |
+|---|---|
+| ![Ürün listesi](docs/screenshots/urun-listesi.png) | ![Ürün detayı](docs/screenshots/urun-detay.png) |
 
 ## İçindekiler
 
+- [Teknolojiler](#teknolojiler)
 - [Çalıştırma](#çalıştırma)
+- [Frontend](#frontend)
+- [Yayınlama](#yayınlama)
 - [Testler](#testler)
 - [Mimari kararlar](#mimari-kararlar)
 - [Bilinen eksikler](#bilinen-eksikler)
+
+## Teknolojiler
+
+| Katman | Kullanılanlar |
+|---|---|
+| Backend | .NET 10, ASP.NET Core Web API, EF Core, PostgreSQL, JWT, rate limiting, OpenAPI + Scalar |
+| Frontend | React 19, TypeScript, Vite, React Router, TanStack Query, react-hook-form + zod, openapi-fetch, Tailwind CSS, shadcn/ui |
+| Test | xUnit, Moq, Testcontainers |
+| Yayın | Docker, Render (API), Neon (PostgreSQL), Cloudflare Workers (frontend) |
 
 ## Çalıştırma
 
@@ -98,6 +122,45 @@ sunucu ayarlarında 503, dakikada 10'dan fazla denemede 429 döner.
 Canlı ortamda aynı ayarlar environment variable ile verilir: `Login__Email`, `Login__Password`,
 `Login__SigningKey` ve frontend'in adresi için `Cors__AllowedOrigins__0`.
 
+## Frontend
+
+`web` klasöründe. API tipleri backend'in OpenAPI belgesinden üretilir, istekler bu tiplerle yazılır.
+
+```bash
+cd web
+npm install
+npm run dev          # http://localhost:5173
+```
+
+Geliştirirken `/api` ile başlayan istekleri Vite, `http://localhost:5271` adresindeki backend'e iletir
+(`vite.config.ts` → `proxy`). Backend'i `dotnet run --project src/OrderInventory.Api --launch-profile http`
+ile başlatın.
+
+| Komut | Ne yapar |
+|---|---|
+| `npm run build` | Tip kontrolü ve `dist` klasörüne production build |
+| `npm run lint` | oxlint |
+| `npm run api:tipler` | Çalışan backend'den `src/api/schema.d.ts` tiplerini yeniden üretir |
+| `npm run deploy` | Build alır ve Cloudflare'e yükler |
+
+Klasör yapısı özellik bazlıdır: `src/features/products`, `src/features/orders`, `src/features/auth`.
+Her klasörde ekranlar ve o ekranların veri hook'ları (`useProducts`, `useCreateOrder`...) birlikte durur.
+
+## Yayınlama
+
+| Parça | Nerede | Nasıl |
+|---|---|---|
+| Veritabanı | Neon (PostgreSQL) | Migration'lar `Dockerfile`'daki `migrate` hedefiyle uygulanır |
+| API | Render (Docker) | `main` branch'ine push'ta otomatik yayınlanır |
+| Frontend | Cloudflare Workers (statik dosyalar) | `web` içinde `npm run deploy` |
+
+Render'daki environment variable'lar: `ConnectionStrings__DefaultConnection`, `Login__Email`,
+`Login__Password`, `Login__SigningKey`, `Cors__AllowedOrigins__0` (frontend'in adresi, sonunda `/` olmadan) ve `PORT=8080`.
+
+Frontend'in API adresi `web/.env.production` dosyasındaki `VITE_API_URL`'den gelir ve build sırasında koda yazılır.
+Gizli bilgi içermez. `web/wrangler.jsonc` bulunamayan adreslerde `index.html` döndürür, böylece React Router'ın
+sayfaları doğrudan linkle ve yenilemede de açılır.
+
 ## Testler
 
 Unit testleri çalıştırmak için:
@@ -112,7 +175,7 @@ PostgreSQL concurrency entegrasyon testi Testcontainers ile geçici bir PostgreS
 
 - **Clean Architecture:** Domain, Application, Infrastructure ve API katmanları ayrıdır. İş kuralları Application/Domain katmanlarında, veritabanı ve HTTP ayrıntıları ise ilgili altyapı katmanlarında tutulur; bu ayrım bağımlılıkları sınırlar ve test edilebilirliği artırır.
 - **Generic Repository kullanılmaması:** `IProductRepository` ve `IOrderRepository`, domain'e özgü sorguları açıkça ifade eder. Genel bir CRUD repository'si çoğu zaman EF Core davranışını tekrarlar ve gereken sorgu özelliklerini gizler.
-- ** Unit of Work:** `IUnitOfWork` yalnızca `SaveChangesAsync` çağrısını temsil eder. Repository'lerin aynı scoped `AppDbContext` üzerindeki değişiklikleri tek noktadan kaydedilir; change tracking ve transaction yönetimi EF Core'a bırakılır.
+- **Unit of Work:** `IUnitOfWork` yalnızca `SaveChangesAsync` çağrısını temsil eder. Repository'lerin aynı scoped `AppDbContext` üzerindeki değişiklikleri tek noktadan kaydedilir; change tracking ve transaction yönetimi EF Core'a bırakılır.
 - **Stok ve siparişin birlikte kaydedilmesi:** Sipariş oluşturulurken stok düşürme ve sipariş ekleme aynı `SaveChangesAsync` çağrısında kaydedilir. EF Core'un ilişkisel sağlayıcısı bu değişiklikleri tek transaction içinde uygular; işlem başarısız olursa birlikte geri alınırlar.
 - **Ürün stoğunda concurrency kontrolü:** PostgreSQL'in her satır güncellemesinde değiştirdiği `xmin` sistem sütunu, ürünler için optimistic concurrency token olarak kullanılır. Eski stok verisine dayalı güncelleme `DbUpdateConcurrencyException` üretir; API bunu `409 Conflict` olarak yanıtlar.
 
@@ -123,4 +186,7 @@ PostgreSQL concurrency entegrasyon testi Testcontainers ile geçici bir PostgreS
 - Concurrency koruması ürün satırlarında mevcut; otomatik retry politikası ve tüm iş akışlarını kapsayan daha geniş concurrency testleri yok.
 - Redis cache ve RabbitMQ mesajlaşması eklenmedi.
 - Entegrasyon test kapsamı sınırlı; PostgreSQL testi şu anda eşzamanlı son stok siparişi senaryosuna odaklanıyor. API uçtan uca senaryoları da artırılmalı.
+- Frontend'de token sadece bellekte tutuluyor; sayfa yenilenince oturum kapanıyor.
+- Frontend için otomatik test yok.
+- Frontend yayını elle yapılıyor (`npm run deploy`); push'ta otomatik yayın yok.
 - Docker Compose ayarları yerel geliştirme içindir. Production için TLS, secret yönetimi ve merkezi loglama/izleme ayrıca yapılandırılmalı.
